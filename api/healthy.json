@@ -1,0 +1,622 @@
+{
+  "updated_at": "2026-12-01T02:20:35Z",
+  "total": 77,
+  "sites": [
+    {
+      "name": "越南",
+      "api": "https://api.vnzyz.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 70,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "jkun - NSFW",
+      "api": "https://jkunzyapi.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 116,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "天涯",
+      "api": "https://tyyszyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 127,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "奥斯卡 - NSFW",
+      "api": "https://aosikazy.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 148,
+      "vods": 50,
+      "searchable": false
+    },
+    {
+      "name": "白嫖 - NSFW",
+      "api": "https://www.kxgav.com/api/json.php",
+      "group": "成人",
+      "latency_ms": 149,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "清水源",
+      "api": "https://www.xrbsp.com/api/json.php",
+      "group": "综合",
+      "latency_ms": 150,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "鸭鸭",
+      "api": "https://cj.yayazy.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 151,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "闪电 (xsd.sdzyapi.com 2)",
+      "api": "https://xsd.sdzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 153,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "牛牛",
+      "api": "https://api.niuniuzy.me/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 161,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "香系源",
+      "api": "https://www.gdlsp.com/api/json.php",
+      "group": "综合",
+      "latency_ms": 182,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "快车 (caiji.kuaichezy.org 2)",
+      "api": "https://caiji.kuaichezy.org/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 184,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "黄AVZY - NSFW",
+      "api": "https://www.pgxdy.com/api/json.php",
+      "group": "成人",
+      "latency_ms": 196,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "奶香 - NSFW",
+      "api": "https://Naixxzy.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 198,
+      "vods": 50,
+      "searchable": false
+    },
+    {
+      "name": "黄色仓库",
+      "api": "https://hsckzy.xyz/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 233,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "索尼",
+      "api": "https://suonizy.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 234,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "金鹰",
+      "api": "https://jyzyapi.com/provide/vod",
+      "group": "综合",
+      "latency_ms": 263,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "索尼 (suoniapi.com 2)",
+      "api": "https://suoniapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 293,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "155 - NSFW",
+      "api": "https://155api.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 309,
+      "vods": 16,
+      "searchable": true
+    },
+    {
+      "name": "森林",
+      "api": "https://slapibf.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 313,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "非凡",
+      "api": "https://ffzy5.tv/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 315,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "黑料 - NSFW",
+      "api": "https://www.heiliaozyapi.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 316,
+      "vods": 50,
+      "searchable": false
+    },
+    {
+      "name": "森林 - NSFW",
+      "api": "https://beiyong.slapibf.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 319,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "老色逼 - NSFW",
+      "api": "https://apilsbzy1.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 319,
+      "vods": 5,
+      "searchable": true
+    },
+    {
+      "name": "玉兔 - NSFW",
+      "api": "https://apiyutu.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 333,
+      "vods": 5,
+      "searchable": true
+    },
+    {
+      "name": "最大 (api.zuidapi.com 2)",
+      "api": "https://api.zuidapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 344,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "极速",
+      "api": "https://jszyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 348,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "新浪 (api.xinlangapi.com 2)",
+      "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 365,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "优质库1080zyk",
+      "api": "https://api.yyzy-tv.vip/inc/api_mac10.php",
+      "group": "综合",
+      "latency_ms": 366,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "樱花",
+      "api": "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 366,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "无尽",
+      "api": "https://api.wujinapi.me/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 376,
+      "vods": 9,
+      "searchable": true
+    },
+    {
+      "name": "美少女 - NSFW",
+      "api": "https://www.msnii.com/api/json.php",
+      "group": "成人",
+      "latency_ms": 377,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "豪华 (hhzyapi.com 2)",
+      "api": "https://hhzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 380,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "魔都",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 394,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "U酷影视",
+      "api": "https://api.ukuapi88.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 406,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "最大",
+      "api": "http://zuidazy.me/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 425,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "速播 (subocaiji.com 2)",
+      "api": "https://subocaiji.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 443,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "金鹰点播",
+      "api": "https://jinyingzy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 451,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "红牛",
+      "api": "http://hongniuzy2.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 459,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "魔都动漫",
+      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
+      "group": "动漫",
+      "latency_ms": 475,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "番号 - NSFW",
+      "api": "http://fhapi9.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 487,
+      "vods": 2,
+      "searchable": true
+    },
+    {
+      "name": "豆豆 - NSFW",
+      "api": "https://api.douapi.cc/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 498,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "虎牙",
+      "api": "https://huyazy.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 499,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "光速",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 517,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "茅台",
+      "api": "https://mtzy5.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 533,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "茅台 (caiji.maotaizy.cc 2)",
+      "api": "https://caiji.maotaizy.cc/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 552,
+      "vods": 20,
+      "searchable": false
+    },
+    {
+      "name": "速播 (suboziyuan.net 2)",
+      "api": "https://www.suboziyuan.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 579,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "电影天堂",
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 606,
+      "vods": 7,
+      "searchable": true
+    },
+    {
+      "name": "杏吧 - NSFW",
+      "api": "https://xingba222.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 626,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "滴滴 - NSFW",
+      "api": "https://api.ddapi.cc/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 676,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "暴风",
+      "api": "https://bfzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 749,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "猫眼",
+      "api": "https://api.maoyanapi.top/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 764,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "百度云",
+      "api": "https://api.apibdzy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 776,
+      "vods": 2,
+      "searchable": true
+    },
+    {
+      "name": "360 (360zyzz.com 2)",
+      "api": "https://360zyzz.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 813,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "百花",
+      "api": "https://bhziyuan.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 870,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "豪华",
+      "api": "https://haohuazy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 893,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "辣椒 - NSFW",
+      "api": "https://apilj.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 916,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "X色仓库",
+      "api": "https://hsckzy888.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 958,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "非凡 (api.ffzyapi.com 2)",
+      "api": "https://api.ffzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 961,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "鲨鱼 - NSFW",
+      "api": "https://shayuapi.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 969,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "大地",
+      "api": "https://dadiapi.com/api.php",
+      "group": "综合",
+      "latency_ms": 990,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "爱坤",
+      "api": "https://ikunzyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1012,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "麻豆 - NSFW",
+      "api": "https://91md.me/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 1055,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "小鸡 - NSFW",
+      "api": "https://api.xiaojizy.live/provide/vod",
+      "group": "成人",
+      "latency_ms": 1071,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "大地 - NSFW",
+      "api": "https://dadiapi.com/feifei",
+      "group": "成人",
+      "latency_ms": 1151,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "360",
+      "api": "https://360zy.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1174,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "乐播 - NSFW",
+      "api": "https://lbapi9.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 1197,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "精品 - NSFW",
+      "api": "https://www.jingpinx.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 1212,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "大奶子 - NSFW",
+      "api": "https://apidanaizi.com/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 1228,
+      "vods": 1,
+      "searchable": true
+    },
+    {
+      "name": "量子备用",
+      "api": "https://cj.lziapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1260,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "量子",
+      "api": "https://cj.lzcaiji.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1302,
+      "vods": 20,
+      "searchable": true
+    },
+    {
+      "name": "新极品",
+      "api": "https://jipinvip1.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1336,
+      "vods": 5,
+      "searchable": true
+    },
+    {
+      "name": "番茄",
+      "api": "https://fqzy.me/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1495,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "如意 (cj.rycjapi.com 2)",
+      "api": "https://cj.rycjapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1524,
+      "vods": 3,
+      "searchable": true
+    },
+    {
+      "name": "速播",
+      "api": "https://subocj.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1530,
+      "vods": 8,
+      "searchable": true
+    },
+    {
+      "name": "桃花 - NSFW",
+      "api": "https://thzy1.me/api.php/provide/vod",
+      "group": "成人",
+      "latency_ms": 1664,
+      "vods": 9,
+      "searchable": true
+    },
+    {
+      "name": "爱奇艺",
+      "api": "https://iqiyizyapi.com/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 1869,
+      "vods": 2,
+      "searchable": true
+    },
+    {
+      "name": "艾旦",
+      "api": "https://lovedan.net/api.php/provide/vod",
+      "group": "综合",
+      "latency_ms": 3344,
+      "vods": 12,
+      "searchable": true
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T09:22:15Z",
+  "updated_at": "2026-12-01T02:20:35Z",
   "files": [
     {
       "file": "api/tvbox.json",
@@ -162,6 +162,39 @@
         {
           "name": "GitHub Pages 备用",
           "url": "https://looomix.github.io/TVbox-Configs/api/tvbox.txt",
+          "kind": "backup"
+        }
+      ]
+    },
+    {
+      "file": "api/healthy.json",
+      "label": "可用源健康清单（脚本 / 看板用，勿填进客户端）",
+      "kind": "data",
+      "primary": "https://ghproxy.net/https://raw.githubusercontent.com/looomix/TVbox-Configs/main/api/healthy.json",
+      "mirrors": [
+        {
+          "name": "ghproxy 加速",
+          "url": "https://ghproxy.net/https://raw.githubusercontent.com/looomix/TVbox-Configs/main/api/healthy.json",
+          "kind": "primary"
+        },
+        {
+          "name": "gh-proxy 加速",
+          "url": "https://gh-proxy.org/https://raw.githubusercontent.com/looomix/TVbox-Configs/main/api/healthy.json",
+          "kind": "backup"
+        },
+        {
+          "name": "ghfast 加速",
+          "url": "https://ghfast.top/https://raw.githubusercontent.com/looomix/TVbox-Configs/main/api/healthy.json",
+          "kind": "backup"
+        },
+        {
+          "name": "Raw 直连",
+          "url": "https://raw.githubusercontent.com/looomix/TVbox-Configs/main/api/healthy.json",
+          "kind": "backup"
+        },
+        {
+          "name": "GitHub Pages 备用",
+          "url": "https://looomix.github.io/TVbox-Configs/api/healthy.json",
           "kind": "backup"
         }
       ]

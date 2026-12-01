@@ -1,9 +1,9 @@
 # TVbox-Configs
 
 [![update](https://img.shields.io/github/actions/workflow/status/looomix/TVbox-Configs/update.yml?label=update&style=flat-square)](https://github.com/looomix/TVbox-Configs/actions/workflows/update.yml)
-[![sites](https://img.shields.io/badge/sites-54-blue?style=flat-square)](https://github.com/looomix/TVbox-Configs/blob/main/api/tvbox.json)
-[![sources](https://img.shields.io/badge/sources-71-blue?style=flat-square)](https://github.com/looomix/TVbox-Configs/blob/main/sources/sources.json)
-[![links](https://img.shields.io/badge/links-25-blue?style=flat-square)](https://github.com/looomix/TVbox-Configs/blob/main/api/mirror.json)
+[![sites](https://img.shields.io/badge/sites-77-blue?style=flat-square)](https://github.com/looomix/TVbox-Configs/blob/main/api/tvbox.json)
+[![sources](https://img.shields.io/badge/sources-104-blue?style=flat-square)](https://github.com/looomix/TVbox-Configs/blob/main/sources/sources.json)
+[![links](https://img.shields.io/badge/links-30-blue?style=flat-square)](https://github.com/looomix/TVbox-Configs/blob/main/api/mirror.json)
 [![Go](https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&style=flat-square)](https://go.dev/)
 [![last commit](https://img.shields.io/github/last-commit/looomix/TVbox-Configs?style=flat-square)](https://github.com/looomix/TVbox-Configs/commits/main)
 [![Stars](https://img.shields.io/github/stars/looomix/TVbox-Configs?style=flat-square)](https://github.com/looomix/TVbox-Configs/stargazers)

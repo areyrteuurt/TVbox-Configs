@@ -44,10 +44,11 @@ If it fails, try the backups in order:
 
 | Capability | Details |
 | :-- | :-- |
-| Auto aggregation | Fetches endpoints from public lists and manual entries, verifying each against a real CMS list response |
-| Quality checks | Probes and deduplicates sources; only verified ones are published, with the last 8 check results kept |
-| Multi-client | One source list feeds TVBox / YSC, MoonTV family, OuonnkiTV / KVideo / LibreTV and plain-text output |
-| Visual admin | Static page for add, bulk import, test, edit and delete, with language switcher, badges and probe summary |
+| Auto aggregation | Fetches endpoints from public lists and manual entries, verifying each against a real CMS list response; Spider and remote-API sites from an imported TVBox config are skipped |
+| Quality checks | Probes, deduplicates and classifies sources; only verified ones are published, with the last 8 check results and the consecutive failure count kept |
+| Groups & search | Sorts sources into general / film / anime / variety / short drama / mature / kids / sports / news, verifies keyword search support and marks it in the list |
+| Multi-client | One source list feeds TVBox / YSC, MoonTV family, OuonnkiTV / KVideo / LibreTV, plain text, multi-repo TXT and a health list |
+| Visual admin | Static page for add, bulk import, test, edit, delete, batch enable/disable and copying the filtered list, with language switcher and badges |
 | Cloud generation | Page writes `sources/sources.json`; clicking "Regenerate now" (or the daily schedule) runs GitHub Actions once to publish |
 | One-shot feeds | Feed URLs are removed after being fetched and merged; failures are retried; deleting all sources clears the queue |
 
@@ -62,8 +63,9 @@ If it fails, try the backups in order:
 | `api/list.json` | OuonnkiTV / KVideo / LibreTV | JSON-array source list URL |
 | `api/sources.txt` | Clients accepting a plain `name\|API` list | Plain text |
 | `api/tvbox.txt` | Multi-repo TVBox / YSC | Multi-repo TXT index |
+| `api/healthy.json` | Scripts and dashboards | Verified sources only, with latency, group and searchable flag |
 
-> `api/status.json`, `api/mirror.json`, `api/index.json` and `api/probe.json` are internal data — **do not** paste them into a client's config URL.
+> `api/status.json`, `api/mirror.json`, `api/index.json` and `api/probe.json` are internal data — **do not** paste them into a client's config URL. The same goes for `api/healthy.json`: it is meant for scripts, not for a player.
 
 ---
 
@@ -86,7 +88,7 @@ If it fails, try the backups in order:
 | System overview | Update/probe summary, site & source counts, route count, Stars, latest commit |
 | Quick import | Copy the primary TVBox / YSC single-repo URL and multi-repo TXT |
 | Subscription URLs | Grouped by client, 5 accelerated/direct routes each |
-| Sources | Search, filter, test, edit, delete, bulk import; deleted endpoints stay blocked |
+| Sources | Search, filter by state and group, test, edit, delete, batch enable/disable, copy the filtered list, bulk import; deleted endpoints stay blocked |
 | Self-host | Fork → Actions → Pages checklist |
 
 Feed URLs are a one-shot import queue: the cloud fetches and merges them, then removes them from `sources/feeds.json`; deleting all sources clears the queue too. Page edits only write `sources/sources.json` — no workflow runs per edit; changes are batched and published when you click "Regenerate now" or when the daily schedule fires. Without a token the page is read-only for browsing and testing.

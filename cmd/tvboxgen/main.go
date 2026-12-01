@@ -146,7 +146,13 @@ func main() {
 	}
 
 	// 源清单始终写全量，保持用户数据完整；发布产物由 list 决定。
-	newFile := model.SourceFile{Version: 1, Removed: sf.Removed, Sources: allList}
+	// version / updated_at 由网页写入，必须原样带回去：丢掉 updated_at 会让
+	// 每次生成都产生一次「只删了一个字段」的提交。
+	version := sf.Version
+	if version == 0 {
+		version = 1
+	}
+	newFile := model.SourceFile{Version: version, UpdatedAt: sf.UpdatedAt, Removed: sf.Removed, Sources: allList}
 	changed, err := gen.WriteJSONIfChanged(*sourcesPath, newFile)
 	if err != nil {
 		fmt.Printf("write %s: %v\n", *sourcesPath, err)
@@ -201,6 +207,7 @@ func main() {
 		}
 		if s.Enabled {
 			st.History = gen.AppendCheck(oldHistory[s.ID], r.State == "ok", r.LatencyMs, start, *histLimit)
+			st.Streak = streakOf(st.History)
 		} else {
 			st.History = oldHistory[s.ID]
 		}
@@ -219,7 +226,7 @@ func main() {
 	rep.DurationMs = time.Since(probeStart).Milliseconds()
 
 	sites := gen.SitesOf(rep)
-	if err := writeArtifacts(*outDir, *owner, *repo, *branch, sites, rep.UpdatedAt); err != nil {
+	if err := writeArtifacts(*outDir, *owner, *repo, *branch, rep); err != nil {
 		fmt.Printf("write artifacts: %v\n", err)
 		os.Exit(1)
 	}
@@ -236,6 +243,20 @@ func main() {
 	if !deadline.IsZero() && time.Now().After(deadline) {
 		fmt.Printf("budget %s reached: sources without a verdict stay unverified, raise -budget or -workers for full coverage\n", *budget)
 	}
+}
+
+// streakOf counts the trailing run of failed checks ending at the newest one.
+// The admin page shows it so a source that keeps failing is visible before it
+// drops out of the subscription.
+func streakOf(hist []model.Check) int {
+	n := 0
+	for i := len(hist) - 1; i >= 0; i-- {
+		if hist[i].OK {
+			break
+		}
+		n++
+	}
+	return n
 }
 
 // reasonSummary counts why enabled sources did not verify, so one cloud run is
@@ -378,8 +399,10 @@ func repoDefaults() (owner, repo, branch string) {
 	return owner, repo, branch
 }
 
-// writeArtifacts renders every published file from one verified site list.
-func writeArtifacts(outDir, owner, repo, branch string, sites []model.Site, updatedAt string) error {
+// writeArtifacts renders every published file from one verified report, so all
+// artifacts of a run describe exactly the same set of sites.
+func writeArtifacts(outDir, owner, repo, branch string, rep *model.Report) error {
+	sites := gen.SitesOf(rep)
 	for name, v := range gen.Artifacts(sites) {
 		if err := gen.WriteJSON(filepath.Join(outDir, name), v); err != nil {
 			return err
@@ -395,12 +418,18 @@ func writeArtifacts(outDir, owner, repo, branch string, sites []model.Site, upda
 	mirrors := mirror.List(owner, repo, branch, "api/tvbox.json")
 	var multi strings.Builder
 	multi.WriteString("# TVbox-Configs 多仓入口（名称,单仓配置地址）\n")
-	stamp := strings.TrimSuffix(strings.ReplaceAll(updatedAt, "T", " "), "Z")
+	stamp := strings.TrimSuffix(strings.ReplaceAll(rep.UpdatedAt, "T", " "), "Z")
 	multi.WriteString("# 更新于 " + stamp + " UTC\n")
 	for _, m := range mirrors {
-		multi.WriteString(m.Name + "," + m.URL + "\n")
+		// The route name is the left column, so a comma inside it would split
+		// the line into a different repo name.
+		name := strings.NewReplacer(",", "-", "\n", " ").Replace(m.Name)
+		multi.WriteString(name + "," + m.URL + "\n")
 	}
 	if err := gen.WriteText(filepath.Join(outDir, "tvbox.txt"), multi.String()); err != nil {
+		return err
+	}
+	if err := gen.WriteJSON(filepath.Join(outDir, "healthy.json"), gen.Healthy(rep, rep.UpdatedAt)); err != nil {
 		return err
 	}
 
@@ -410,14 +439,15 @@ func writeArtifacts(outDir, owner, repo, branch string, sites []model.Site, upda
 		{"list.json", "config"},
 		{"sources.txt", "text"},
 		{"tvbox.txt", "text"},
+		{"healthy.json", "data"},
 	}
 	groups := make([]model.MirrorGroup, 0, len(files))
 	for _, f := range files {
 		groups = append(groups, mirror.Group(owner, repo, branch, "api/"+f.file, gen.Labels[f.file], f.kind))
 	}
-	mf := &model.MirrorFile{UpdatedAt: updatedAt, Files: groups}
+	mf := &model.MirrorFile{UpdatedAt: rep.UpdatedAt, Files: groups}
 	if err := gen.WriteJSON(filepath.Join(outDir, "mirror.json"), mf); err != nil {
 		return err
 	}
-	return gen.WriteJSON(filepath.Join(outDir, "index.json"), mirror.Index(owner, repo, branch, "api/tvbox.json", updatedAt))
+	return gen.WriteJSON(filepath.Join(outDir, "index.json"), mirror.Index(owner, repo, branch, "api/tvbox.json", rep.UpdatedAt))
 }

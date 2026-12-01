@@ -53,10 +53,11 @@ https://ghproxy.net/https://raw.githubusercontent.com/looomix/TVbox-Configs/main
 
 | 能力 | 说明 |
 | :-- | :-- |
-| 自动聚合 | 从公开清单与手动录入抓取接口，逐条按真实 CMS 列表返回验证 |
-| 质量校验 | 探活、去重；仅验证通过的源进入订阅，保留最近 8 期历史 |
-| 多端订阅 | 一处维护，同时输出 TVBox / 影视仓单仓、MoonTV 系、OuonnkiTV / KVideo / LibreTV、纯文本清单 |
-| 可视化管理 | 静态管理页支持新增、批量导入、测试、修改、删除，中英文切换，状态徽章与探测摘要 |
+| 自动聚合 | 从公开清单与手动录入抓取接口，逐条按真实 CMS 列表返回验证；导入 TVBox 配置时自动跳过需要 jar 的 Spider / 远程 API 站点 |
+| 质量校验 | 探活、去重、分类；仅验证通过的源进入订阅，保留最近 8 期历史与连续失败次数 |
+| 分类与检索 | 按名称归类到综合 / 影视 / 动漫 / 综艺 / 短剧 / 成人 / 少儿 / 体育 / 资讯，探测时验证关键词搜索能力并在列表标注「可搜」 |
+| 多端订阅 | 一处维护，同时输出 TVBox / 影视仓单仓、MoonTV 系、OuonnkiTV / KVideo / LibreTV、纯文本清单、多仓 TXT 与健康清单 |
+| 可视化管理 | 静态管理页支持新增、批量导入、测试、修改、删除、批量启用 / 停用、复制当前筛选清单，中英文切换 |
 | 云端生成 | 网页写入 `sources/sources.json`；点「立即重新生成」或等每天定时任务时由 GitHub Actions 生成一次并发布 |
 | 一次性订阅 | 源库链接抓取合并后即移除，失败项自动重试；删空全部源时队列同步清空，不会累积 |
 
@@ -71,8 +72,9 @@ https://ghproxy.net/https://raw.githubusercontent.com/looomix/TVbox-Configs/main
 | `api/list.json` | OuonnkiTV / KVideo / LibreTV | 数组格式源清单订阅 |
 | `api/sources.txt` | 支持 `名称\|API` 的客户端 | 纯文本清单 |
 | `api/tvbox.txt` | 支持多仓的 TVBox / 影视仓 | 多仓 TXT 入口 |
+| `api/healthy.json` | 脚本 / 自建看板 | 仅含可用源，附延迟、分类、可搜标记 |
 
-> `api/status.json`、`api/mirror.json`、`api/index.json`、`api/probe.json` 为内部数据，**不要**填进客户端配置地址。
+> `api/status.json`、`api/mirror.json`、`api/index.json`、`api/probe.json` 为内部数据，**不要**填进客户端配置地址；`api/healthy.json` 同理，它供脚本读取，不是客户端配置。
 
 ---
 
@@ -95,7 +97,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/looomix/TVbox-Configs/main
 | 运行状态总览 | 查看更新/探测摘要、站点与源数量、线路数、Stars、最近提交 |
 | 快速导入 | 复制 TVBox / 影视仓首选单仓地址与多仓 TXT |
 | 订阅地址 | 按客户端分组，每条含 5 条加速/直连线路 |
-| 视频源 | 搜索、筛选、测试、编辑、删除、批量导入；删除记录阻止同一接口被重新加回 |
+| 视频源 | 搜索、按状态与分类筛选、测试、编辑、删除、批量启用/停用、复制当前筛选清单、批量导入；删除记录阻止同一接口被重新加回 |
 | 自己部署 | Fork → Actions → Pages 步骤指引 |
 
 源库链接为一次性导入队列：云端抓取合并后即从 `sources/feeds.json` 移除，删空全部源时队列同步清空。网页的增删改只写入 `sources/sources.json`，不会每次都跑工作流；改动攒着，点一次「立即重新生成」或等每天定时任务时统一生成。未设置令牌时为只读模式，可浏览与测试。

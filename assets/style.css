@@ -70,6 +70,8 @@ button, input, select { font-family: inherit; }
 .pill.ok { color: var(--ok); border-color: #c6e6d9; background: #f0faf5; }
 .pill.warn { color: var(--warn); border-color: #f1e0bd; background: #fdf8ee; }
 .pill.bad { color: var(--bad); border-color: #f3d4d1; background: #fdf4f3; }
+.pill.mute { color: var(--muted); border-color: #e3e8f0; background: #f7f9fc; }
+.pill[hidden] { display: none; }
 .pill.action { cursor: pointer; user-select: none; }
 .pill.action.ok { color: var(--ok); }
 
@@ -154,17 +156,8 @@ button, input, select { font-family: inherit; }
 .import-label { font-size: 12px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
 .import-bar .input { flex: 1; min-width: 220px; }
 .inline-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
-.inline-row.wide { margin: 12px 0 4px; }
-.inline-row.wide .input { flex: 1; min-width: 220px; }
-.inline-row .url {
-  flex: 1; min-width: 220px; padding: 8px 11px; border: 1px solid var(--line);
-  border-radius: 7px; background: #f9fafc; font-family: var(--mono);
-  font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.index-row { padding-top: 12px; margin-top: 12px; border-top: 1px dashed var(--line); }
 
-/* ---------- 订阅地址 ---------- */
-.tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 5px; background: #eef2f8; color: var(--ink-2); white-space: nowrap; }
+/* ---------- 订阅地址 ---------- */.tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 5px; background: #eef2f8; color: var(--ink-2); white-space: nowrap; }
 .tag.primary { background: var(--accent-soft); color: var(--accent); }
 #mirrorGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; }
 .mgroup { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; background: #fbfcfe; min-width: 0; }
@@ -201,6 +194,7 @@ button, input, select { font-family: inherit; }
 .dot.ok { color: var(--ok); } .dot.ok i { background: var(--ok); }
 .dot.warn { color: var(--warn); } .dot.warn i { background: var(--warn); }
 .dot.bad { color: var(--bad); } .dot.bad i { background: var(--bad); }
+.dot.mute { color: var(--muted); } .dot.mute i { background: #b9c2d0; }
 .spark { display: inline-flex; gap: 3px; align-items: center; }
 .spark span { width: 6px; height: 13px; border-radius: 2px; background: #e5eaf1; }
 .spark span.on { background: #b6e4d0; }
@@ -262,5 +256,4 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center;
   .ops { justify-content: flex-start; margin-top: 9px; }
   #mirrorGroups { grid-template-columns: 1fr; }
   .grid2 { grid-template-columns: 1fr; }
-  .inline-row .url { min-width: 100%; }
 }

@@ -121,8 +121,34 @@ type item struct {
 	URL      string `json:"url"`
 	API      string `json:"api"`
 	BaseURL  string `json:"baseUrl"`
+	Type     int    `json:"type"`
+	Ext      any    `json:"ext"`
 	Enabled  any    `json:"enabled"`
 	Enabled2 any    `json:"isEnabled"`
+}
+
+// pluginOnly reports an entry this project cannot publish. A TVBox config mixes
+// CMS sites (type 0 = XML, 1 = JSON) with Spider sites (type 3) and remote API
+// sites (type 4); the latter two need a jar or a csp_* class and always fail a
+// CMS probe. Importing them would fill the list with permanently dead rows, so
+// they are dropped at parse time. Entries without a type (MoonTV api_site) are
+// CMS endpoints and stay.
+func (it item) pluginOnly() bool {
+	if it.Type == 3 || it.Type == 4 {
+		return true
+	}
+	switch v := it.Ext.(type) {
+	case string:
+		s := strings.ToLower(strings.TrimSpace(v))
+		return strings.HasSuffix(s, ".jar") || strings.Contains(s, "csp_")
+	case map[string]any:
+		for _, k := range []string{"jar", "spider", "cls"} {
+			if s, ok := v[k].(string); ok && strings.TrimSpace(s) != "" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // disabled reports an explicit upstream kill switch. Public lists write the
@@ -172,7 +198,7 @@ func parseJSON(data []byte) ([]model.Source, bool) {
 			if json.Unmarshal(r, &it) != nil {
 				continue
 			}
-			if it.disabled() {
+			if it.disabled() || it.pluginOnly() {
 				continue
 			}
 			api := it.api()
@@ -215,7 +241,7 @@ func parseJSON(data []byte) ([]model.Source, bool) {
 					if b, err := json.Marshal(entry); err == nil {
 						_ = json.Unmarshal(b, &it)
 					}
-					if it.disabled() {
+					if it.disabled() || it.pluginOnly() {
 						continue
 					}
 					api := it.api()

@@ -39,3 +39,17 @@ func TestDedupeKeepsSameNameDifferentEndpoints(t *testing.T) {
 		t.Errorf("display names must stay unique, got %q twice", out[0].Name)
 	}
 }
+
+// Every group label feed.GroupFor can emit must survive publish. When the two
+// vocabularies drifted apart, 成人 / 少儿 / 体育 / 资讯 were all rewritten to
+// 综合 and the admin page filter could no longer find them.
+func TestGroupOfKeepsEveryFeedGroup(t *testing.T) {
+	for _, g := range []string{"综合", "影视", "动漫", "综艺", "短剧", "成人", "少儿", "体育", "资讯", "其他"} {
+		if got := groupOf(g); got != g {
+			t.Fatalf("groupOf(%q) = %q, want it kept", g, got)
+		}
+	}
+	if got := groupOf("未知分类"); got != "综合" {
+		t.Fatalf("unknown group = %q, want 综合", got)
+	}
+}

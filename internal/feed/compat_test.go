@@ -51,3 +51,24 @@ func TestGroupFor(t *testing.T) {
 		}
 	}
 }
+
+// A TVBox config mixes CMS sites with Spider (type 3) and remote API (type 4)
+// sites. The latter two need a jar/plugin and can never pass a CMS probe, so
+// they are dropped instead of being imported as permanently dead rows.
+func TestParseSkipsPluginSites(t *testing.T) {
+	data := []byte(`{"sites":[
+		{"key":"cms","name":"CMS 站","type":1,"api":"https://a.example.com/api.php/provide/vod"},
+		{"key":"xml","name":"XML 站","api":"https://b.example.com/api.php/provide/vod/at/xml"},
+		{"key":"spider","name":"爬虫站","type":3,"api":"csp_Spider","ext":"https://x.example.com/spider.jar"},
+		{"key":"jar","name":"jar 站","api":"https://c.example.com/api.php/provide/vod","ext":"https://x.example.com/a.jar"},
+		{"key":"remote","name":"远程 API","type":4,"api":"https://d.example.com/api.php/provide/vod"}
+	]}`)
+	got := Parse(data)
+	names := make([]string, 0, len(got))
+	for _, s := range got {
+		names = append(names, s.Name)
+	}
+	if len(got) != 2 || names[0] != "CMS 站" || names[1] != "XML 站" {
+		t.Fatalf("want only the two CMS entries, got %v", names)
+	}
+}

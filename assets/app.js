@@ -67,6 +67,9 @@
     token: localStorage.getItem(TOKEN_KEY) || '',
     pendingPublish: localStorage.getItem(PENDING_KEY) === '1',
     status: null,
+    // id → status record. Built once per load instead of scanning the array
+    // for every row (and again inside the sort), which was O(n²) per render.
+    statusMap: {},
     groups: [],
     sources: [],
     sourcesLoaded: false,
@@ -154,9 +157,9 @@
     return api + sep + 'wd=' + encodeURIComponent(KEYWORD) + '&ac=detail';
   }
 
-  function copyText(text) {
+  function copyText(text, okMsg) {
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () { toast(t('已复制')); }, function () { toast(t('复制失败，请手动选择')); });
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg || t('已复制')); }, function () { toast(t('复制失败，请手动选择')); });
       return;
     }
     var ta = document.createElement('textarea');
@@ -165,14 +168,24 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); toast(t('已复制')); } catch (e) { toast(t('复制失败')); }
+    try { document.execCommand('copy'); toast(okMsg || t('已复制')); } catch (e) { toast(t('复制失败')); }
     document.body.removeChild(ta);
   }
 
   /* ---------------- loading ---------------- */
 
   function loadStatus() {
-    return getJSON('api/status.json').then(function (d) { state.status = d; }).catch(function () { state.status = null; });
+    return getJSON('api/status.json').then(function (d) {
+      state.status = d;
+      indexStatus();
+    }).catch(function () { state.status = null; state.statusMap = {}; });
+  }
+
+  function indexStatus() {
+    var map = {};
+    var list = (state.status && state.status.sources) || [];
+    for (var i = 0; i < list.length; i++) map[list[i].id] = list[i];
+    state.statusMap = map;
   }
 
   function loadSources() {
@@ -189,7 +202,8 @@
       { file: 'api/moontv.json', label: t('MoonTV / LunaTV / KatelyaTV / DecoTV / MoonTVPlus 视频源'), kind: 'config' },
       { file: 'api/list.json', label: t('OuonnkiTV / KVideo / LibreTV 通用源清单'), kind: 'config' },
       { file: 'api/sources.txt', label: t('纯文本源清单（可粘贴导入）'), kind: 'text' },
-      { file: 'api/tvbox.txt', label: t('TVBox / 影视仓 多仓 TXT 入口'), kind: 'text' }
+      { file: 'api/tvbox.txt', label: t('TVBox / 影视仓 多仓 TXT 入口'), kind: 'text' },
+      { file: 'api/healthy.json', label: t('可用源健康清单（脚本 / 看板用，勿填进客户端）'), kind: 'data' }
     ];
     return files.map(function (f) {
       var raw = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + f.file;
@@ -219,11 +233,7 @@
   /* ---------------- render ---------------- */
 
   function statusOf(id) {
-    var list = (state.status && state.status.sources) || [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === id) return list[i];
-    }
-    return null;
+    return state.statusMap[id] || null;
   }
 
   // 后端 reason 码 → 可读提示。用户能看到“为什么没通过”，而不是笼统的失效。
@@ -248,13 +258,15 @@
     return key ? t(key) : String(reason);
   }
 
-  // 三种对外状态：可用、未验证、失效。
-  // 还没探测过的源（刚新增）算未验证，不能直接判死；停用仍然归入失效。
+  // 四种对外状态：可用、未验证、失效、停用。
+  // 停用是用户自己的选择，不是故障，必须和失效分开统计，否则「失效 N」会
+  // 一直包含一批永远不会被探测的源。
   function verdictOf(st) {
-    if (st && st.enabled === false) return 'dead';
+    if (st && st.enabled === false) return 'off';
     if (!st || !st.state) return 'pending';
     if (st.state === 'ok') return 'ok';
     if (st.state === 'limited') return 'limited';
+    if (st.state === 'off') return 'off';
     return 'dead';
   }
 
@@ -262,6 +274,7 @@
     var v = verdictOf(st);
     if (v === 'ok') return { cls: 'ok', label: t('可用') };
     if (v === 'limited' || v === 'pending') return { cls: 'warn', label: t('未验证') };
+    if (v === 'off') return { cls: 'mute', label: t('停用') };
     return { cls: 'bad', label: t('失效') };
   }
 
@@ -292,19 +305,25 @@
     var srcs = state.sourcesLoaded ? state.sources : (st ? (st.sources || []) : []);
     var alive = 0, unverified = 0, dead = 0, off = 0;
     srcs.forEach(function (s) {
-      var r = statusOf(s.id);
-      var v = verdictOf(r);
+      var v = verdictOf(statusOf(s.id));
       if (v === 'ok') alive++;
       else if (v === 'limited' || v === 'pending') unverified++;
-      else { dead++; if (r && r.enabled === false) off++; }
+      else if (v === 'off') off++;
+      else dead++;
     });
     // 徽章和统计行都读这一份数字，避免同一个页面出现两套口径。
     state.counts = st ? { alive: alive, unverified: unverified, dead: dead, off: off } : null;
     $('#pillAlive').textContent = t('可用 ') + (st ? alive : '—');
     $('#pillUnverified').textContent = t('未验证 ') + (st ? unverified : '—');
     $('#pillDead').textContent = t('失效 ') + (st ? dead : '—');
+    var offPill = $('#pillDisabled');
+    if (offPill) {
+      offPill.textContent = t('停用 ') + off;
+      offPill.hidden = !(st && off);
+    }
     $('#pillTime').textContent = t('更新 ') + (st ? relTime(st.updated_at) : '—');
-    $('#pillTime').title = st ? (t('上次 ') + fmtTime(st.updated_at) + t(' · 下次 ') + fmtTime(st.next_update_at) + t(' · 停用 ') + off + t(' 条')) : '';
+    $('#pillTime').title = st ? (t('上次 ') + fmtTime(st.updated_at) + t(' · 下次 ') + fmtTime(st.next_update_at) +
+      t(' · 共 ') + srcs.length + t(' 条')) : '';
     var pill = $('#pillToken');
     pill.textContent = state.token ? t('🔑 可编辑') : t('🔑 只读模式');
     pill.classList.toggle('ok', !!state.token);
@@ -340,12 +359,11 @@
         ' · ' + t('下次 ') + fmtTime(st.next_update_at);
     }
     if (probe) {
-      // 分母用三类之和，停用源不计入，否则可用率会被拉低。
-      var failed = Math.max(0, c.dead - c.off);
-      var total = c.alive + c.unverified + failed;
+      // 停用源既不探测也不发布，分母只算真正参与检测的三类。
+      var total = c.alive + c.unverified + c.dead;
       var rate = total ? Math.round(c.alive * 100 / total) : 0;
       probe.textContent = t('最近一次探测：') + c.alive + '/' + total + t(' 个源可用 (') + rate +
-        t('%)，已剔除 ') + failed + t(' 个失效地址');
+        t('%)，已剔除 ') + c.dead + t(' 个失效地址');
     }
   }
 
@@ -392,6 +410,15 @@
     });
   }
 
+  // primary URL of one published artifact, used by the copy buttons so a fork
+  // gets its own links instead of the hardcoded upstream ones.
+  function mirrorPrimary(file) {
+    for (var i = 0; i < state.groups.length; i++) {
+      if (state.groups[i].file === file) return state.groups[i].primary;
+    }
+    return '';
+  }
+
   function renderMirrors() {
     $('#mirrorGroups').innerHTML = state.groups.map(function (g) {
       var others = (g.mirrors || []).filter(function (m) { return m.url !== g.primary; });
@@ -405,16 +432,15 @@
       return '<div class="mgroup">' +
         '<div class="mgroup-head">' +
         '<span class="mgroup-title">' + esc(t(g.label)) + '</span>' +
-        '<span class="badge">' + (g.kind === 'text' ? t('文本') : t('配置')) + '</span>' +
+        '<span class="badge">' + (g.kind === 'text' ? t('文本') : (g.kind === 'data' ? t('数据') : t('配置'))) + '</span>' +
         '<button class="btn tiny primary copy-url" data-url="' + esc(g.primary) + '">' + esc(t('复制')) + '</button>' +
         '</div>' +
         '<div class="primary-url" title="' + esc(g.primary) + '">' + esc(g.primary) + '</div>' +
         (others.length ? '<details><summary>' + esc(t('其他 ')) + others.length + esc(t(' 条镜像')) + '</summary>' + rows + '</details>' : '') +
         '</div>';
     }).join('');
-    $('#indexUrl').textContent = 'https://' + OWNER + '.github.io/' + REPO + '/api/index.json';
     var primary = $('#primaryUrl');
-    if (primary) primary.textContent = state.groups[0] ? state.groups[0].primary : primary.textContent;
+    if (primary) primary.textContent = mirrorPrimary('api/tvbox.json') || primary.textContent;
   }
 
   function renderGroups() {
@@ -432,22 +458,22 @@
 
   function visibleSources() {
     var q = state.filters.q.toLowerCase();
+    var fs = state.filters.state;
     return state.sources.filter(function (s) {
       var st = statusOf(s.id);
-      var hay = (s.name + ' ' + s.api).toLowerCase();
-      if (q && hay.indexOf(q) < 0) return false;
+      if (q && (s.name + ' ' + s.api).toLowerCase().indexOf(q) < 0) return false;
       if (state.filters.group !== 'all' && groupOf(s) !== state.filters.group) return false;
-      var alive = verdictOf(st) === 'ok';
-      var unverified = verdictOf(st) === 'limited' || verdictOf(st) === 'pending';
-      if (state.filters.state === 'alive' && !alive) return false;
-      if (state.filters.state === 'unverified' && !unverified) return false;
-      // 失效 = 停用或探测明确失败。
-      if (state.filters.state === 'down' && (alive || unverified)) return false;
+      if (fs === 'all') return true;
+      var v = verdictOf(st);
+      if (fs === 'alive') return v === 'ok';
+      if (fs === 'unverified') return v === 'limited' || v === 'pending';
+      if (fs === 'down') return v === 'dead';
+      if (fs === 'off') return v === 'off';
       // 可搜索是可用源的子集：只有探测到关键词结果才为真。
-      if (state.filters.state === 'searchable' && (!alive || !st || !st.searchable)) return false;
+      if (fs === 'searchable') return v === 'ok' && !!st.searchable;
       return true;
     }).sort(function (a, b) {
-      // 先按状态分组：可用 → 未验证 → 失效（含停用、未记录）。
+      // 先按状态分组：可用 → 未验证 → 失效 → 停用。
       // 组内再按延迟从低到高，最后按名称，保证顺序稳定。
       var sa = statusOf(a.id);
       var sb = statusOf(b.id);
@@ -468,10 +494,11 @@
   }
 
   function statusRank(st) {
-    // 0 = 可用，1 = 未验证（含尚未检测），2 = 失效/停用：可用永远在最前面。
+    // 0 = 可用，1 = 未验证（含尚未检测），2 = 失效，3 = 停用：停用沉到最底。
     var v = verdictOf(st);
     if (v === 'ok') return 0;
     if (v === 'limited' || v === 'pending') return 1;
+    if (v === 'off') return 3;
     return 2;
   }
 
@@ -482,7 +509,7 @@
     if (!state.sources.length) {
       $('#listHint').textContent = t('还没有源：点「＋ 新增源」逐条添加，或在上方整行粘贴多个接口地址批量导入。');
     } else if (st) {
-      $('#listHint').textContent = t('自动抓取 ') + (st.from_feed || 0) + t(' 条 · 去重 ') + (st.deduped || 0) + t(' 条 · 列表按可用、未验证、失效排序，同状态内延迟从低到高；只有可用源才会写进订阅；「改」需要令牌。');
+      $('#listHint').textContent = t('自动抓取 ') + (st.from_feed || 0) + t(' 条 · 去重 ') + (st.deduped || 0) + t(' 条 · 列表按可用、未验证、失效、停用排序，同状态内延迟从低到高；只有可用源才会写进订阅；「改」需要令牌。');
     } else {
       $('#listHint').textContent = t('点击接口地址可复制；「改」需要令牌。');
     }
@@ -501,7 +528,13 @@
         : res ? (res.ok ? 'ok' : (res.state === 'limited' ? 'warn' : 'bad')) : meta.cls;
       // 悬停显示原因：能区分“真失效”和“探测端到不了”。
       var hint = res && !res.ok ? (res.reason ? reasonText(res.reason) : (res.note || '')) : reasonText(st2 && st2.reason);
-      if (!hint && verdictOf(st2) === 'pending') hint = t('尚未检测：点「立即重新生成」后才会验证并发布');
+      var verdict = verdictOf(st2);
+      if (!hint && verdict === 'off') hint = t('已停用：不参与探测，也不会写进订阅');
+      if (!hint && verdict === 'pending') hint = t('尚未检测：点「立即重新生成」后才会验证并发布');
+      // 连续失败是「即将掉出订阅」的早期信号，比单次状态更有用。
+      if (verdict !== 'ok' && st2 && st2.streak >= 3) {
+        hint = (hint ? hint + ' · ' : '') + t('连续失败 ') + st2.streak + t(' 次');
+      }
       var auto = s.origin === 'feed';
       var checked = state.selected[s.id] ? ' checked' : '';
       return '<div class="row grid-cols" data-id="' + esc(s.id) + '">' +
@@ -557,6 +590,10 @@
     if (!box) return;
     $('#selCount').textContent = n ? String(n) : '0';
     box.disabled = n === 0;
+    var on = $('#btnBatchOn');
+    var off = $('#btnBatchOff');
+    if (on) on.disabled = n === 0;
+    if (off) off.disabled = n === 0;
     var all = $('#checkAll');
     if (all) {
       var rows = document.querySelectorAll('#rows [data-sel]');
@@ -606,6 +643,48 @@
       renderAll();
       toast(err.message || t('批量删除失败'));
     });
+  }
+
+  // 批量启用 / 停用：停用只是把 enabled 置 false，源和删除黑名单都不动，
+  // 以后想恢复直接再启用即可，不需要重新导入。
+  function setEnabled(ids, enabled) {
+    if (!state.token) { openToken(); return; }
+    if (!ids.length) return;
+    var set = {};
+    ids.forEach(function (id) { set[id] = true; });
+    ghGetFile('sources/sources.json').then(function (res) {
+      var doc = res.doc || {};
+      var list = doc.sources || [];
+      var n = 0;
+      list.forEach(function (s) {
+        if (!set[s.id] || s.enabled === enabled) return;
+        s.enabled = enabled;
+        n++;
+      });
+      if (!n) { toast(t('所选源已是该状态')); return null; }
+      doc.updated_at = new Date().toISOString().slice(0, 10);
+      var text = JSON.stringify(doc, null, 2) + '\n';
+      var msg = (enabled ? 'chore: 启用 ' : 'chore: 停用 ') + n + t(' 个视频源');
+      return ghPutFile('sources/sources.json', text, res.sha, msg).then(function () {
+        state.sources = list;
+        state.selected = {};
+        // 本地状态里的 enabled 也要跟着变，否则刷新前还会显示旧状态。
+        ids.forEach(function (id) {
+          var st = state.statusMap[id];
+          if (st) st.enabled = enabled;
+        });
+        markPending();
+        renderAll();
+        toast((enabled ? t('已启用 ') : t('已停用 ')) + n + t(' 个源，点「立即重新生成」后生效'));
+      });
+    }).catch(function (err) { toast(err.message || t('操作失败')); });
+  }
+
+  function copyVisible() {
+    var list = visibleSources();
+    if (!list.length) { toast(t('当前筛选结果为空')); return; }
+    copyText(list.map(function (s) { return s.name + '|' + s.api; }).join('\n'),
+      t('已复制 ') + list.length + t(' 条清单'));
   }
 
   function renderRemoved() {
@@ -1184,6 +1263,9 @@
     });
 
     $('#btnBatchDel').addEventListener('click', batchDelete);
+    $('#btnBatchOn').addEventListener('click', function () { setEnabled(selectedIds(), true); });
+    $('#btnBatchOff').addEventListener('click', function () { setEnabled(selectedIds(), false); });
+    $('#btnCopyVisible').addEventListener('click', copyVisible);
     var repoLink = $('#repoLink');
     if (repoLink) repoLink.href = 'https://github.com/' + OWNER + '/' + REPO;
 
@@ -1194,8 +1276,8 @@
     $('#pillToken').addEventListener('click', openToken);
 
     $('#btnCopyPrimary').addEventListener('click', function () {
-      var g = state.groups[0];
-      copyText(g ? g.primary : ('https://ghproxy.net/https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/api/tvbox.json'));
+      copyText(mirrorPrimary('api/tvbox.json') ||
+        ('https://ghproxy.net/https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/api/tvbox.json'));
     });
 
     $('#mirrorGroups').addEventListener('click', function (e) {
@@ -1203,12 +1285,9 @@
       if (btn) copyText(btn.getAttribute('data-url'));
     });
 
-    document.querySelector('[data-copy="index"]').addEventListener('click', function () {
-      copyText($('#indexUrl').textContent);
-    });
-
     $('#btnCopyMulti').addEventListener('click', function () {
-      copyText('https://ghproxy.net/https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/api/tvbox.txt');
+      copyText(mirrorPrimary('api/tvbox.txt') ||
+        ('https://ghproxy.net/https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/api/tvbox.txt'));
     });
 
     $('#btnFeedAdd').addEventListener('click', function () {

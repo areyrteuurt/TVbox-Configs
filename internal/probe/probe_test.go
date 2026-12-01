@@ -333,3 +333,39 @@ func TestResultJSON(t *testing.T) {
 		t.Fatalf("unexpected json: %s", b)
 	}
 }
+
+// A single 404 on one shape while the rest fail at the network layer is a CDN
+// or WAF hiccup, not a removed endpoint: the source must stay unverified, the
+// same way a single 5xx does.
+func TestVerifySingle404IsUnverified(t *testing.T) {
+	srv, c := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RawQuery == "ac=detail&pg=1" {
+			http.NotFound(w, r)
+			return
+		}
+		panic(http.ErrAbortHandler)
+	})
+	r := Verify(c, api(srv), time.Time{})
+	if r.State != "limited" || r.Reason != ReasonNotFound {
+		t.Fatalf("want limited/http_404, got %+v", r)
+	}
+}
+
+// The second keyword runs only when the first one finds nothing, so a station
+// that simply lacks one show is still reported as searchable.
+func TestVerifySecondKeywordFindsSearch(t *testing.T) {
+	srv, c := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Query().Get("wd") {
+		case "":
+			fmt.Fprint(w, okJSON)
+		case searchKeywords[0]:
+			fmt.Fprint(w, `{"list":[]}`)
+		default:
+			fmt.Fprint(w, okJSON)
+		}
+	})
+	r := Verify(c, api(srv), time.Time{})
+	if r.State != "ok" || !r.Searchable {
+		t.Fatalf("want ok and searchable, got %+v", r)
+	}
+}

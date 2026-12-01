@@ -66,9 +66,10 @@ func Artifacts(sites []model.Site) map[string]any {
 
 // Labels are the human readable titles used by the web page and mirror.json.
 var Labels = map[string]string{
-	"tvbox.json":  "TVBox / 影视仓 单仓配置（type 1）",
-	"moontv.json": "MoonTV / LunaTV / KatelyaTV / DecoTV / MoonTVPlus 视频源",
-	"list.json":   "OuonnkiTV / KVideo / LibreTV 通用源清单",
-	"sources.txt": "纯文本源清单（可粘贴导入）",
-	"tvbox.txt":   "TVBox / 影视仓 多仓 TXT 入口",
+	"tvbox.json":   "TVBox / 影视仓 单仓配置（type 1）",
+	"moontv.json":  "MoonTV / LunaTV / KatelyaTV / DecoTV / MoonTVPlus 视频源",
+	"list.json":    "OuonnkiTV / KVideo / LibreTV 通用源清单",
+	"sources.txt":  "纯文本源清单（可粘贴导入）",
+	"tvbox.txt":    "TVBox / 影视仓 多仓 TXT 入口",
+	"healthy.json": "可用源健康清单（脚本 / 看板用，勿填进客户端）",
 }

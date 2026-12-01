@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TVbox-Configs · 视频源管理控制台</title>
 <meta name="description" content="从公开来源自动聚合视频接口，生成 TVBox / 影视仓 / MoonTV 等客户端可直接导入的订阅配置">
-<link rel="stylesheet" href="assets/style.css?v=20261128k">
+<link rel="stylesheet" href="assets/style.css?v=20261201a">
 </head>
 <body>
 <div class="wrap">
@@ -39,6 +39,7 @@
       <span class="pill ok" id="pillAlive" data-i18n="可用 —">可用 —</span>
       <span class="pill warn" id="pillUnverified" data-i18n="未验证 —">未验证 —</span>
       <span class="pill bad" id="pillDead" data-i18n="失效 —">失效 —</span>
+      <span class="pill mute" id="pillDisabled" hidden data-i18n="停用 0">停用 0</span>
       <span class="pill" id="pillTime" data-i18n="上次更新 —">上次更新 —</span>
       <span class="pill action" id="pillToken" title="点击设置访问令牌" data-i18n="🔑 只读模式">🔑 只读模式</span>
     </div>
@@ -111,10 +112,6 @@
       </div>
     </div>
     <div id="mirrorGroups"></div>
-    <div class="inline-row index-row">
-      <span class="url" id="indexUrl">api/index.json</span>
-      <button class="btn sm" data-copy="index" data-i18n="复制多仓入口">复制多仓入口</button>
-    </div>
   </section>
 
   <!-- 视频源管理 -->
@@ -134,6 +131,7 @@
           <option value="alive" data-i18n="仅可用">仅可用</option>
           <option value="unverified" data-i18n="仅未验证">仅未验证</option>
           <option value="down" data-i18n="仅失效">仅失效</option>
+          <option value="off" data-i18n="仅停用">仅停用</option>
           <option value="searchable" data-i18n="仅可搜索">仅可搜索</option>
         </select>
         <select id="filterGroup"><option value="all" data-i18n="全部分类">全部分类</option></select>
@@ -143,6 +141,9 @@
     <div class="action-bar">
       <button class="btn primary" id="btnAdd" data-i18n="＋ 新增源">＋ 新增源</button>
       <button class="btn danger" id="btnBatchDel" disabled><span data-i18n="批量删除">批量删除</span> <span id="selCount">0</span></button>
+      <button class="btn" id="btnBatchOn" disabled data-i18n="批量启用">批量启用</button>
+      <button class="btn" id="btnBatchOff" disabled data-i18n="批量停用">批量停用</button>
+      <button class="btn ghost" id="btnCopyVisible" data-i18n="复制清单">复制清单</button>
       <button class="btn" id="btnDispatch" title="跑一次云端生成：探活并更新订阅（会消耗一次 Actions）" data-i18n="立即重新生成">立即重新生成</button>
       <span class="badge warn" id="pendingFlag" hidden data-i18n="有待生成的改动">有待生成的改动</span>
       <button class="btn ghost" id="btnToken" data-i18n="设置令牌">设置令牌</button>
@@ -207,7 +208,7 @@
     <div class="grid2">
       <label><span data-i18n="分类">分类</span>
         <select id="fGroup">
-          <option value="综合" data-i18n="综合">综合</option><option value="影视" data-i18n="影视">影视</option><option value="动漫" data-i18n="动漫">动漫</option><option value="综艺" data-i18n="综艺">综艺</option><option value="短剧" data-i18n="短剧">短剧</option><option value="其他" data-i18n="其他">其他</option>
+          <option value="综合" data-i18n="综合">综合</option><option value="影视" data-i18n="影视">影视</option><option value="动漫" data-i18n="动漫">动漫</option><option value="综艺" data-i18n="综艺">综艺</option><option value="短剧" data-i18n="短剧">短剧</option><option value="成人" data-i18n="成人">成人</option><option value="少儿" data-i18n="少儿">少儿</option><option value="体育" data-i18n="体育">体育</option><option value="资讯" data-i18n="资讯">资讯</option><option value="其他" data-i18n="其他">其他</option>
         </select>
       </label>
       <label><span data-i18n="状态">状态</span>
@@ -243,7 +244,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/i18n.js?v=20261128k"></script>
-<script src="assets/app.js?v=20261128k"></script>
+<script src="assets/i18n.js?v=20261201a"></script>
+<script src="assets/app.js?v=20261201a"></script>
 </body>
 </html>

@@ -16,9 +16,13 @@ import (
 	"github.com/looomix/tvbox-configs/internal/model"
 )
 
-// allowedGroups are the group labels written into the generated config.
+// allowedGroups is the single source of truth for group labels. It must match
+// feed.GroupFor exactly: when the two lists drifted apart, every 成人 / 少儿 /
+// 体育 / 资讯 source was silently rewritten to 综合 on publish and the admin
+// page filter no longer found its own groups.
 var allowedGroups = map[string]bool{
-	"综合": true, "影视": true, "动漫": true, "综艺": true, "短剧": true, "其他": true,
+	"综合": true, "影视": true, "动漫": true, "综艺": true, "短剧": true,
+	"成人": true, "少儿": true, "体育": true, "资讯": true, "其他": true,
 }
 
 func boolInt(v bool) int {
@@ -91,11 +95,15 @@ func keyOf(id, name, api string, used map[string]bool, strict bool) string {
 // that were positively verified (state ok) are included. No content is filtered
 // here — the prepared status list is published as-is.
 func SitesOf(rep *model.Report) []model.Site {
-	list := append([]model.Status{}, rep.Sources...)
-	sort.SliceStable(list, func(i, j int) bool {
-		if list[i].State != list[j].State {
-			return list[i].State == "ok"
+	list := make([]model.Status, 0, len(rep.Sources))
+	for _, s := range rep.Sources {
+		if s.Enabled && s.State == "ok" {
+			list = append(list, s)
 		}
+	}
+	// Fastest first: every client shows this order, so the top of the list is
+	// the responsive part of the subscription.
+	sort.SliceStable(list, func(i, j int) bool {
 		if list[i].LatencyMs != list[j].LatencyMs {
 			return list[i].LatencyMs < list[j].LatencyMs
 		}
@@ -104,9 +112,6 @@ func SitesOf(rep *model.Report) []model.Site {
 	sites := make([]model.Site, 0, len(list))
 	used := map[string]bool{}
 	for _, s := range list {
-		if !s.Enabled || s.State != "ok" {
-			continue
-		}
 		sites = append(sites, model.Site{
 			Key:  keyOf(s.ID, s.Name, s.API, used, false),
 			Name: s.Name,
@@ -124,6 +129,29 @@ func SitesOf(rep *model.Report) []model.Site {
 		})
 	}
 	return sites
+}
+
+// Healthy renders api/healthy.json from the verified entries. Sorted by
+// latency, so a script can take the first N without parsing the full report.
+func Healthy(rep *model.Report, updatedAt string) *model.Healthy {
+	sites := SitesOf(rep)
+	byAPI := make(map[string]model.Status, len(rep.Sources))
+	for _, s := range rep.Sources {
+		byAPI[s.API] = s
+	}
+	out := &model.Healthy{UpdatedAt: updatedAt, Total: len(sites), Sites: make([]model.HealthySite, 0, len(sites))}
+	for _, s := range sites {
+		st := byAPI[s.API]
+		out.Sites = append(out.Sites, model.HealthySite{
+			Name:       s.Name,
+			API:        s.API,
+			Group:      s.Group,
+			LatencyMs:  st.LatencyMs,
+			Vods:       st.Vods,
+			Searchable: st.Searchable,
+		})
+	}
+	return out
 }
 
 // TVBox builds the single-repository config consumable by TVBox / 影视仓.

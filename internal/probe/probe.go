@@ -62,10 +62,12 @@ const (
 	ReasonBudget    = "budget" // run budget ran out before a verdict
 )
 
-// searchKeyword is a mainstream title that most indexes carry. The keyword query
-// is what proves a station supports search, so it must stay Chinese: an English
-// title would be treated as an unknown string and return nothing.
-const searchKeyword = "庆余年"
+// searchKeywords are mainstream titles most indexes carry. The keyword query is
+// what proves a station supports search, so they must stay Chinese: an English
+// title would be treated as an unknown string and return nothing. A second
+// title is tried only when the first one yields nothing, which removes the
+// false "not searchable" verdict of a station that simply lacks one show.
+var searchKeywords = []string{"庆余年", "流浪地球"}
 
 // Result is the verdict of one endpoint.
 type Result struct {
@@ -184,13 +186,16 @@ func variants(api string) []string {
 	clean.RawQuery = q.Encode()
 	base = strings.TrimRight(clean.String(), "/")
 
-	out := []string{
-		join(base, "wd="+url.QueryEscape(searchKeyword)+"&ac=detail"),
+	out := make([]string, 0, len(searchKeywords)+3)
+	for _, kw := range searchKeywords {
+		out = append(out, join(base, "wd="+url.QueryEscape(kw)+"&ac=detail"))
+	}
+	out = append(out,
 		join(base, "ac=detail&pg=1"),
 		join(base, "ac=videolist&pg=1"),
 		join(base, "ac=detail&pg=1&at=json"),
 		base,
-	}
+	)
 	return dedupeStrings(out)
 }
 
@@ -445,6 +450,7 @@ func Verify(c *http.Client, api string, deadline time.Time) Result {
 	found := false
 	unreachable := 0
 	serverHits := 0
+	notFoundHits := 0
 	for _, target := range candidates(api) {
 		if time.Now().After(deadline) {
 			break
@@ -458,6 +464,9 @@ func Verify(c *http.Client, api string, deadline time.Time) Result {
 		}
 		if o.kind == "server" {
 			serverHits++
+		}
+		if o.kind == "notfound" {
+			notFoundHits++
 		}
 		// 连续的网络层失败（DNS/证书/超时）说明换请求形态也没用，确认两次
 		// 后收手，把预算留给其他源。关键词请求走的是站点的搜索代码路径，
@@ -475,10 +484,13 @@ func Verify(c *http.Client, api string, deadline time.Time) Result {
 		return Result{State: "limited", Reason: ReasonBudget}
 	}
 	// Down is reserved for explicit refusals only: the endpoint is gone, or the
-	// server fails on every shape we tried. A single 5xx among several shapes is
-	// usually a gateway/CDN hiccup and must not remove the source.
+	// server fails on every shape we tried. A single 404 or 5xx among several
+	// shapes is usually a gateway/CDN hiccup and must not remove the source.
 	if best.kind == "notfound" {
-		return Result{State: "down", Reason: ReasonNotFound, LatencyMs: best.ms}
+		if notFoundHits >= 2 {
+			return Result{State: "down", Reason: ReasonNotFound, LatencyMs: best.ms}
+		}
+		best.kind = "limited"
 	}
 	if best.kind == "server" {
 		if serverHits >= 2 {
@@ -511,15 +523,44 @@ func finalize(o outcome) Result {
 	return r
 }
 
+// hostOf groups endpoints that live behind the same hostname. An address that
+// does not parse gets its own bucket, so it never serialises with anything else.
+func hostOf(raw string) string {
+	if u, err := url.Parse(strings.TrimSpace(raw)); err == nil && u.Hostname() != "" {
+		return strings.ToLower(u.Hostname())
+	}
+	return raw
+}
+
 // Run probes every source in parallel. Sources still unprobed when the deadline
 // passes are reported as limited, so one slow site can never stall a run.
+//
+// Requests are capped per host (not only globally): a subscription often holds
+// many paths and mirrors of one station, and letting all workers hit it at once
+// gets the run rate limited, which would then be reported as unverified.
 func Run(sources []model.Source, workers int, timeout time.Duration, deadline time.Time) []Result {
 	if workers < 1 {
 		workers = 1
 	}
+	const perHost = 2
 	results := make([]Result, len(sources))
 	idx := make(chan int)
 	wg := sync.WaitGroup{}
+	var (
+		hostMu sync.Mutex
+		hosts  = make(map[string]chan struct{}, len(sources))
+	)
+	slotFor := func(api string) chan struct{} {
+		h := hostOf(api)
+		hostMu.Lock()
+		defer hostMu.Unlock()
+		ch, ok := hosts[h]
+		if !ok {
+			ch = make(chan struct{}, perHost)
+			hosts[h] = ch
+		}
+		return ch
+	}
 	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
@@ -537,7 +578,15 @@ func Run(sources []model.Source, workers int, timeout time.Duration, deadline ti
 					results[j] = Result{State: "limited", Reason: ReasonBudget}
 					continue
 				}
+				slot := slotFor(sources[j].API)
+				slot <- struct{}{}
+				if !deadline.IsZero() && time.Now().After(deadline) {
+					<-slot
+					results[j] = Result{State: "limited", Reason: ReasonBudget}
+					continue
+				}
 				r := Verify(c, sources[j].API, deadline)
+				<-slot
 				if r.State != "ok" && !deadline.IsZero() && time.Now().After(deadline) {
 					// cut short by the budget: never report a partial probe as dead
 					r.State = "limited"
